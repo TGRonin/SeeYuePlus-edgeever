@@ -1,0 +1,13 @@
+# 依赖与构建产物
+node_modules/
+package-lock.json
+
+# 系统 / 编辑器杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# 本地开发文档：会话总结、验收单、需求与开发记录。
+# 只在本地备查，不随仓库分发（README「目录结构」里有说明）。
+docs/

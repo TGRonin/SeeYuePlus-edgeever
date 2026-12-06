@@ -1,0 +1,915 @@
+/* ============================================================================
+ * SeeYue Plus Skin · styles.css
+ *
+ * 作用域：所有规则都以 `.edgeever-editor[data-seeyue]` 开头。
+ * 没有该属性时本文件完全不生效；有该属性时也只命中编辑器子树，
+ * 侧边栏、大纲、文件树、右键菜单、底部栏、对话框一概不受影响。
+ *
+ * 三套配色由 main.js 写在编辑器根节点的 data-seeyue 属性上：
+ *   pure / salt / dark
+ * 配色数值取自本机 SeeYue Plus 的 configs/{pure,salt,dark}-config.css。
+ * ==========================================================================*/
+
+/* ── 1. 配色令牌 ─────────────────────────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue="pure"] {
+  /* 编辑器可见底色 = 主题「毛玻璃合成色」（html 背景 + #write 半透明层），
+     不是 --interface-default-bg-color 的原始值；取三套截图实测值。 */
+  --sy-bg: #f5f9fe;
+  --sy-text: #000000;
+  --sy-grid: rgba(99, 102, 241, 0.08);
+
+  --sy-h1: #9a3412;
+  --sy-h2: #b45309;
+  --sy-h3: #4d7c0f;
+  --sy-h4: #0f766e;
+  --sy-h5: #be123c;
+  --sy-h6: #57534e;
+
+  --sy-mark: #d9dde4;
+  --sy-inline-code: #3d4d63;
+  --sy-inline-code-bg: #eceff4;
+
+  --sy-link: #5e81ac;
+  --sy-link-line: rgba(94, 129, 172, 0.45);
+
+  --sy-sym: #5e81ac;
+  --sy-line: rgba(94, 129, 172, 0.2);
+
+  --sy-bq-bg: #ffffff;
+  --sy-bq-text: #999999;
+  --sy-bq-line: #2e3440;
+  --sy-bq-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.05), 0 0 0.05rem rgba(0, 0, 0, 0.1);
+
+  --sy-code-bg: #f6f8fa;
+  --sy-code-text: #24292f;
+  --sy-code-border: 1px solid rgba(129, 178, 154, 0.22);
+  --sy-code-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 10px rgba(0, 0, 0, 0.04), 0 12px 24px rgba(0, 0, 0, 0.05);
+  --sy-code-bar: #eef1f5;
+  --sy-code-bar-line: rgba(0, 0, 0, 0.06);
+  --sy-code-lang: #6b7280;
+
+  --sy-table-bg: #ffffff;
+  --sy-table-border: 1.5px solid #dddddd;
+  --sy-table-head-bg: #ffffff;
+  --sy-table-head-text: #2e3440;
+  --sy-table-head-line: 2.5px solid #cccccc;
+  --sy-table-shadow: 0 0 0 1.5px #dddddd;
+  --sy-table-even: transparent;
+  --sy-table-radius: 3px;
+  --sy-table-pad: 6px 12px;
+  --sy-table-max-h: 50vh;
+
+  --sy-del: #bbbbbb;
+  --sy-underline: 1.5px solid #999999;
+  --sy-hr: #cccccc;
+
+  --sy-footnote: #516181;
+  --sy-footnote-bg: #dfe4ea;
+
+  --sy-sel-bg: #7caad2;
+  --sy-sel-fg: #ffffff;
+  --sy-scroll: #cccccc;
+
+  --sy-task-box-bg: #ffffff;
+  --sy-task-box-border: #999999;
+  --sy-task-checked: #5e81ac;
+  --sy-task-done: #aaaaaa;
+
+  --sy-adm1-fg: #6a1b9a;
+  --sy-adm1-bg: rgba(106, 27, 154, 0.2);
+  --sy-adm2-fg: #2e7d32;
+  --sy-adm2-bg: rgba(46, 125, 50, 0.2);
+  --sy-adm3-fg: #c62828;
+  --sy-adm3-bg: rgba(198, 40, 40, 0.2);
+  --sy-adm4-fg: #3b83c1;
+  --sy-adm4-bg: rgba(59, 131, 193, 0.2);
+  --sy-adm5-fg: #f9a825;
+  --sy-adm5-bg: rgba(249, 168, 37, 0.2);
+  --sy-adm6-fg: #3abd7e;
+  --sy-adm6-bg: rgba(58, 189, 126, 0.2);
+}
+
+.edgeever-editor[data-seeyue="salt"] {
+  --sy-bg: #eff5f3;
+  --sy-text: #111111;
+  --sy-grid: rgba(99, 102, 241, 0.08);
+
+  --sy-h1: #9a3412;
+  --sy-h2: #b45309;
+  --sy-h3: #4d7c0f;
+  --sy-h4: #0f766e;
+  --sy-h5: #be123c;
+  --sy-h6: #57534e;
+
+  --sy-mark: #ffe97f;
+  --sy-inline-code: #f5872e;
+  --sy-inline-code-bg: #f5f7f9;
+
+  --sy-link: #81b29a;
+  --sy-link-line: rgba(129, 178, 154, 0.55);
+
+  --sy-sym: #8ebba6;
+  --sy-line: rgba(129, 178, 154, 0.25);
+
+  --sy-bq-bg: #eaefef;
+  --sy-bq-text: #999999;
+  --sy-bq-line: #2e3440;
+  --sy-bq-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.05), 0 0 0.05rem rgba(0, 0, 0, 0.1);
+
+  --sy-code-bg: #edf5f9;
+  --sy-code-text: #24292f;
+  --sy-code-border: 1px solid rgba(129, 178, 154, 0.22);
+  --sy-code-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 10px rgba(0, 0, 0, 0.04), 0 12px 24px rgba(0, 0, 0, 0.05);
+  --sy-code-bar: #e3eef4;
+  --sy-code-bar-line: rgba(0, 0, 0, 0.06);
+  --sy-code-lang: #6b7280;
+
+  --sy-table-bg: #f7f7f7;
+  --sy-table-border: 1.5px solid #e8e8e8;
+  --sy-table-head-bg: #81b29a;
+  --sy-table-head-text: #ffffff;
+  --sy-table-head-line: 1.5px solid #e8e8e8;
+  --sy-table-shadow: none;
+  --sy-table-even: #dbe6e1;
+  --sy-table-radius: 3px;
+  --sy-table-pad: 6px 12px;
+  --sy-table-max-h: 50vh;
+
+  --sy-del: #bbbbbb;
+  --sy-underline: 1.6px solid #f47c35;
+  --sy-hr: #cccccc;
+
+  --sy-footnote: #516181;
+  --sy-footnote-bg: #dfe4ea;
+
+  --sy-sel-bg: #7caad2;
+  --sy-sel-fg: #ffffff;
+  --sy-scroll: rgba(192, 211, 211, 0.75);
+
+  --sy-task-box-bg: #ffffff;
+  --sy-task-box-border: #999999;
+  --sy-task-checked: #8ebba6;
+  --sy-task-done: #aaaaaa;
+
+  --sy-adm1-fg: #6a1b9a;
+  --sy-adm1-bg: rgba(106, 27, 154, 0.2);
+  --sy-adm2-fg: #2e7d32;
+  --sy-adm2-bg: rgba(46, 125, 50, 0.2);
+  --sy-adm3-fg: #c62828;
+  --sy-adm3-bg: rgba(198, 40, 40, 0.2);
+  --sy-adm4-fg: #3b83c1;
+  --sy-adm4-bg: rgba(59, 131, 193, 0.2);
+  --sy-adm5-fg: #f9a825;
+  --sy-adm5-bg: rgba(249, 168, 37, 0.2);
+  --sy-adm6-fg: #3abd7e;
+  --sy-adm6-bg: rgba(58, 189, 126, 0.2);
+}
+
+.edgeever-editor[data-seeyue="dark"] {
+  --sy-bg: #242a36;
+  --sy-text: #eceff4;
+  --sy-grid: rgba(160, 180, 220, 0.07);
+
+  --sy-h1: #fb923c;
+  --sy-h2: #60a5fa;
+  --sy-h3: #34d399;
+  --sy-h4: #a78bfa;
+  --sy-h5: #22d3ee;
+  --sy-h6: #94a3b8;
+
+  --sy-mark: #d87a16;
+  --sy-inline-code: #88c0d0;
+  --sy-inline-code-bg: #24282f;
+
+  --sy-link: #a0bc88;
+  --sy-link-line: rgba(160, 188, 136, 0.5);
+
+  --sy-sym: rgba(163, 190, 140, 0.8);
+  --sy-line: rgba(163, 190, 140, 0.3);
+
+  --sy-bq-bg: #1d1f23;
+  --sy-bq-text: rgba(255, 255, 255, 0.75);
+  --sy-bq-line: rgba(255, 255, 255, 0.8);
+  --sy-bq-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.35);
+
+  --sy-code-bg: #1d1f23;
+  --sy-code-text: #d8dee9;
+  --sy-code-border: 1px solid rgba(94, 129, 172, 0.28);
+  --sy-code-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.26), 0 16px 32px rgba(0, 0, 0, 0.2);
+  --sy-code-bar: #23272e;
+  --sy-code-bar-line: rgba(255, 255, 255, 0.06);
+  --sy-code-lang: #9aa4b2;
+
+  --sy-table-bg: #2e3440;
+  --sy-table-border: 1px solid rgba(255, 255, 255, 0.1);
+  --sy-table-head-bg: #3b4252;
+  --sy-table-head-text: #eceff4;
+  --sy-table-head-line: 2px solid #5e81ac;
+  --sy-table-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --sy-table-even: rgba(255, 255, 255, 0.02);
+  --sy-table-radius: 8px;
+  --sy-table-pad: 10px 16px;
+  --sy-table-max-h: none;
+
+  --sy-del: #bbbbbb;
+  --sy-underline: 1.6px solid #d88b74;
+  --sy-hr: #4c566a;
+
+  --sy-footnote: #eceff4;
+  --sy-footnote-bg: #434c5e;
+
+  --sy-sel-bg: #5e81ac;
+  --sy-sel-fg: #eceff4;
+  --sy-scroll: rgba(255, 255, 255, 0.2);
+
+  --sy-task-box-bg: #2e3440;
+  --sy-task-box-border: #5e81ac;
+  --sy-task-checked: #5e81ac;
+  --sy-task-done: #aaaaaa;
+
+  --sy-adm1-fg: #ebd7fa;
+  --sy-adm1-bg: #51258f;
+  --sy-adm2-fg: #b2e58b;
+  --sy-adm2-bg: #3c8618;
+  --sy-adm3-fg: #f89f9a;
+  --sy-adm3-bg: #a61d24;
+  --sy-adm4-fg: #a8c1f8;
+  --sy-adm4-bg: #263ea0;
+  --sy-adm5-fg: #f8f48b;
+  --sy-adm5-bg: #aa9514;
+  --sy-adm6-fg: #f8cf8d;
+  --sy-adm6-bg: #aa6215;
+}
+
+/* ── 2. 编辑器底色与网格 ─────────────────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue] {
+  background-color: var(--sy-bg);
+}
+
+/* 正文块：去掉元素自带的背景网格（那种写法会跟着元素尺寸铺，遇到表格与空行就「拉伸」），
+   改为照 SeeYue 的 #write::before —— 用一层包住正文块的伪元素画网格。
+   min-height 收回到内容高度，网格不再撑满整个面板；左右各外扩 16px 把等级提示包进网格。 */
+.edgeever-editor[data-seeyue] .ProseMirror {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  margin-left: -16px;
+  margin-right: -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  color: var(--sy-text);
+  /* 行高取 SeeYue Plus 的 1.8；想跟随「设置 → 行高」，删掉下面这行即可 */
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+
+/* 网格层：绝对定位铺满正文块，固定 20px 瓦片，叠在内容之上（与主题的 z-index:0 一致）——
+   所以表格、代码块、图片上都能看到网格线，这正是 SeeYue 的观感；pointer-events 穿透不影响操作。 */
+.edgeever-editor[data-seeyue] .ProseMirror::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(to bottom, var(--sy-grid) 1px, transparent 1px),
+    linear-gradient(to right, var(--sy-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+/* ── 3. 正文与标题 ───────────────────────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue] .ProseMirror p {
+  margin-top: 0;
+  margin-bottom: 1.2rem;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  font-family: "霞鹜文楷", "LXGW WenKai", var(--edgeever-system-font-family, inherit);
+  font-weight: 700;
+  /* 霞鹜文楷无 Bold，靠描边补字重，否则字体加载后标题明显变细 */
+  -webkit-text-stroke: 0.018em;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  border: 0;
+}
+
+/* 六级六色；字号用 em，跟着「正文字号」设置一起缩放 */
+.edgeever-editor[data-seeyue] .ProseMirror > h1 {
+  color: var(--sy-h1);
+  font-size: 2em;
+  text-align: center;
+  padding-top: 2rem;
+  margin-top: 0;
+  margin-bottom: 3rem;
+  line-height: 1.4;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror > h2 { color: var(--sy-h2); font-size: 1.7em; }
+.edgeever-editor[data-seeyue] .ProseMirror > h3 { color: var(--sy-h3); font-size: 1.5em; }
+.edgeever-editor[data-seeyue] .ProseMirror > h4 { color: var(--sy-h4); font-size: 1.3em; }
+.edgeever-editor[data-seeyue] .ProseMirror > h5 { color: var(--sy-h5); font-size: 1.2em; }
+.edgeever-editor[data-seeyue] .ProseMirror > h6 { color: var(--sy-h6); font-size: 1.1em; }
+
+/* 左侧 4px 色块：用背景渐变画，高度固定 1.05em 跟着字号走，
+   不再被行高盒子撑大；也不会和 EdgeEver 的 ::before 标题指示器抢位。 */
+.edgeever-editor[data-seeyue] .ProseMirror > :is(h2, h3, h4, h5, h6) {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 4px 1.05em;
+  border-left: 0;
+  padding-left: 16px;
+  margin-top: 2rem;
+  margin-bottom: -5px;
+}
+
+/* 色块外侧的等级提示。原主题用 remixicon 字形，这里用纯文字，
+   不额外引入字体依赖；想换成字形就改 content 与 font-family。 */
+.edgeever-editor[data-seeyue] .ProseMirror > :is(h2, h3, h4, h5, h6)::after {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--edgeever-system-font-family, sans-serif);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+  color: rgba(120, 120, 130, 0.85);
+  pointer-events: none;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror > h2::after { content: "H2"; }
+.edgeever-editor[data-seeyue] .ProseMirror > h3::after { content: "H3"; }
+.edgeever-editor[data-seeyue] .ProseMirror > h4::after { content: "H4"; }
+.edgeever-editor[data-seeyue] .ProseMirror > h5::after { content: "H5"; }
+.edgeever-editor[data-seeyue] .ProseMirror > h6::after { content: "H6"; }
+
+/* ── 4. 行内元素 ─────────────────────────────────────────────────────────── */
+
+/* 马克笔（==高亮==）是 Typora 扩展语法，EdgeEver 目前没有对应节点，
+   相关样式暂不生效，已记入 README 的「后续待办」；等宿主支持 mark 后再启用。
+   配色令牌 --sy-mark 保留备用。 */
+
+.edgeever-editor[data-seeyue] .ProseMirror :not(pre) > code {
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 0.9em;
+  color: var(--sy-inline-code);
+  background-color: var(--sy-inline-code-bg);
+  border: 0;
+  border-radius: 3px;
+  padding: 1.5px 3px;
+  margin: 0 2px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror strong,
+.edgeever-editor[data-seeyue] .ProseMirror b {
+  font-weight: 700;
+  padding: 0 1px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror em,
+.edgeever-editor[data-seeyue] .ProseMirror i {
+  padding-right: 5px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror del,
+.edgeever-editor[data-seeyue] .ProseMirror s {
+  color: var(--sy-del);
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror u {
+  text-decoration: none;
+  border-bottom: var(--sy-underline);
+  padding-bottom: 1px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror a:not(.edgeever-attachment-link):not(.edgeever-note-link) {
+  color: var(--sy-link);
+  text-decoration: none;
+  background-image: linear-gradient(var(--sy-link-line), var(--sy-link-line));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1.5px;
+  transition: background-size 0.25s ease;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror a:not(.edgeever-attachment-link):not(.edgeever-note-link):hover {
+  background-size: 100% 1.5px;
+}
+
+/* ── 5. 列表 ─────────────────────────────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue] .ProseMirror :is(ul, ol) {
+  padding-left: 1.55rem;
+}
+
+/* 无序：● / ○ / ■（任务列表不参与） */
+.edgeever-editor[data-seeyue] .ProseMirror ul:not([data-type="taskList"]) {
+  list-style-type: disc;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ul ul:not([data-type="taskList"]) {
+  list-style-type: circle;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ul ul ul:not([data-type="taskList"]) {
+  list-style-type: square;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror li::marker {
+  color: var(--sy-sym);
+}
+
+/* 有序：隐藏原生序号，改成计数徽章 —— 一级实心药丸、二级小圆（半透明）、三级纯色数字。
+   数值取自 SeeYue Plus 的 list.css（原版就是 counter + ::before，不是 1./A./a.）。 */
+.edgeever-editor[data-seeyue] .ProseMirror ol {
+  list-style: none;
+  padding-left: 25px;
+  position: relative;
+  counter-reset: sy-ol;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ol li::marker {
+  color: transparent;
+  font-size: 0;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ol > li {
+  counter-increment: sy-ol;
+  position: relative;
+}
+
+/* 一级徽章 */
+.edgeever-editor[data-seeyue] .ProseMirror ol > li::before {
+  content: counter(sy-ol);
+  position: absolute;
+  left: -26px;
+  top: calc(var(--editor-body-font-size, 16px) * 0.9 - 8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  width: auto;
+  height: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--sy-sym);
+  color: #ffffff;
+  font-family: var(--edgeever-system-font-family, system-ui, sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* 二级：小号半透明圆 */
+.edgeever-editor[data-seeyue] .ProseMirror ol ol > li::before {
+  left: -24px;
+  top: calc(var(--editor-body-font-size, 16px) * 0.9 - 7px);
+  min-width: 14px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  opacity: 0.65;
+  font-size: 9px;
+  box-shadow: none;
+}
+
+/* 三级及更深：纯色数字，无底色 */
+.edgeever-editor[data-seeyue] .ProseMirror ol ol ol > li::before {
+  left: -22px;
+  top: 0;
+  display: inline-block;
+  min-width: 0;
+  width: auto;
+  height: calc(var(--editor-body-font-size, 16px) * 1.8);
+  line-height: calc(var(--editor-body-font-size, 16px) * 1.8);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+  color: var(--sy-sym);
+  font-size: 11px;
+  box-shadow: none;
+}
+
+/* 无序层级线：对齐父级符号的圆心。
+   ::marker 由浏览器绘制、位置随字号浮动，实测圆心在嵌套列表左缘左侧约 15px（16px 字号），
+   比主题给的 -11.5px 更靠左；用 em 让它跟着字号走。 */
+.edgeever-editor[data-seeyue] .ProseMirror ul :is(ul, ol),
+.edgeever-editor[data-seeyue] .ProseMirror ol ul {
+  position: relative;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ul :is(ul, ol)::after,
+.edgeever-editor[data-seeyue] .ProseMirror ol ul::after {
+  content: "";
+  position: absolute;
+  left: -0.95em;
+  top: -4px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--sy-line);
+  pointer-events: none;
+}
+
+/* 有序层级线：与父级徽章的圆心对齐（徽章 left -26、宽 16 → 圆心 -18） */
+.edgeever-editor[data-seeyue] .ProseMirror ol ol {
+  padding-left: 25px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ol ol::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--sy-line);
+}
+
+/* 三级及更深的线对的是二级徽章（left -24、宽 14 → 圆心 -17） */
+.edgeever-editor[data-seeyue] .ProseMirror ol ol ol::before {
+  left: -17px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror li > p {
+  margin-bottom: 0.15rem;
+}
+
+/* 任务列表：EdgeEver 用 label > input[type=checkbox] 渲染 */
+.edgeever-editor[data-seeyue] .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  appearance: none;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1.5px solid var(--sy-task-box-border);
+  border-radius: 2.5px;
+  background-color: var(--sy-task-box-bg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.75em;
+  cursor: pointer;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > label input[type="checkbox"] {
+  border-color: var(--sy-task-checked);
+  background-color: var(--sy-task-checked);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E");
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  color: var(--sy-task-done);
+  text-decoration: line-through;
+}
+
+/* ── 6. 引用块与 Admonitions ─────────────────────────────────────────────── */
+
+/* EdgeEver 的「引用样式」有四套变体（dashed / accent-bar / minimal-rule）由
+   data-note-quote-style 驱动，选择器权重比这里高一层，所以这条规则用 !important 压住，
+   否则模块设置里的引用样式会盖掉皮肤。 */
+.edgeever-editor[data-seeyue] .ProseMirror blockquote,
+.edgeever-editor[data-seeyue][data-note-quote-style] .ProseMirror blockquote {
+  position: relative;
+  overflow: hidden;
+  color: var(--sy-bq-text) !important;
+  background: var(--sy-bq-bg) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  padding: 10px 10px 10px 15px !important;
+  margin: 1rem 0 1.2rem !important;
+  box-shadow: var(--sy-bq-shadow) !important;
+}
+
+/* 通高左侧竖线用伪元素画，能盖住内边距 */
+.edgeever-editor[data-seeyue] .ProseMirror blockquote::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4.5px;
+  background-color: var(--sy-bq-line);
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror blockquote p {
+  margin: 0.8rem 0;
+}
+
+/* 左上角引号 */
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > *:not(h1, h2, h3, h4, h5, h6):first-child::before {
+  content: "“";
+  color: var(--sy-bq-line);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  line-height: 1;
+  position: relative;
+  top: -0.2rem;
+  margin-right: 2px;
+}
+
+/* Admonitions：引用块首元素是 H1–H6 时变成彩色横幅 */
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > :is(h1, h2, h3, h4, h5, h6):first-child {
+  font-family: "霞鹜文楷", "LXGW WenKai", var(--edgeever-system-font-family, inherit);
+  font-size: 1.1rem;
+  letter-spacing: 0;
+  line-height: 1.5;
+  margin: -10px -10px -10px -15px;
+  padding: 6px 10px 6px 15px;
+  border-left: 4.5px solid currentColor;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > h1:first-child { color: var(--sy-adm1-fg); background-color: var(--sy-adm1-bg); }
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > h2:first-child { color: var(--sy-adm2-fg); background-color: var(--sy-adm2-bg); }
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > h3:first-child { color: var(--sy-adm3-fg); background-color: var(--sy-adm3-bg); }
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > h4:first-child { color: var(--sy-adm4-fg); background-color: var(--sy-adm4-bg); }
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > h5:first-child { color: var(--sy-adm5-fg); background-color: var(--sy-adm5-bg); }
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > h6:first-child { color: var(--sy-adm6-fg); background-color: var(--sy-adm6-bg); }
+
+/* 横幅里的标题不再吃正文标题的色块与等级提示 */
+.edgeever-editor[data-seeyue] .ProseMirror blockquote > :is(h1, h2, h3, h4, h5, h6):first-child::after {
+  content: none;
+}
+
+/* ── 7. 代码块 ───────────────────────────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-block {
+  position: relative;
+  margin: 1.5rem 0;
+  padding-top: 25px;
+  border-radius: 16px;
+  border: var(--sy-code-border);
+  background-color: var(--sy-code-bg);
+  box-shadow: var(--sy-code-shadow);
+  overflow: hidden;
+}
+
+/* 仿 Mac 顶栏：一条 25px 灰条 + 三枚圆点 */
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-block::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 25px;
+  background-color: var(--sy-code-bar);
+  border-bottom: 1px solid var(--sy-code-bar-line);
+  background-image:
+    radial-gradient(circle at 14px 12.5px, #ff5f5a 0 5px, transparent 5px),
+    radial-gradient(circle at 32px 12.5px, #ffbe2e 0 5px, transparent 5px),
+    radial-gradient(circle at 50px 12.5px, #2aca44 0 5px, transparent 5px);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* 右上角语言角标，读 node view 的 data-language */
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-block::after {
+  content: attr(data-language);
+  position: absolute;
+  top: 5px;
+  right: 14px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--sy-code-lang);
+  pointer-events: none;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-source {
+  margin: 0;
+  padding: 4px 14px 12px;
+  background: transparent;
+  border: 0;
+  color: var(--sy-code-text);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 0.94em;
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-source code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* 语法高亮：亮色配色（pure / salt 用） */
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-keyword,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-selector-tag,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-literal,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-type,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-keyword,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-selector-tag,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-literal,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-type {
+  color: #d73a49;
+}
+
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-string,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-regexp,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-addition,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-string,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-regexp,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-addition {
+  color: #032f62;
+}
+
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-number,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-built_in,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-attr,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-number,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-built_in,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-attr {
+  color: #005cc5;
+}
+
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-comment,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-quote,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-comment,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-quote {
+  color: #6a737d;
+}
+
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-title,
+.edgeever-editor[data-seeyue="pure"] .ProseMirror .hljs-section,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-title,
+.edgeever-editor[data-seeyue="salt"] .ProseMirror .hljs-section {
+  color: #6f42c1;
+}
+
+/* 语法高亮：暗色配色（dark 用，Nord 味） */
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-keyword,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-selector-tag,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-literal,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-type {
+  color: #81a1c1;
+}
+
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-string,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-regexp,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-addition {
+  color: #a3be8c;
+}
+
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-number,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-built_in,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-attr {
+  color: #b48ead;
+}
+
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-comment,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-quote {
+  color: #616e88;
+}
+
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-title,
+.edgeever-editor[data-seeyue="dark"] .ProseMirror .hljs-section {
+  color: #88c0d0;
+}
+
+/* ── 8. 表格 ─────────────────────────────────────────────────────────────── */
+
+/* 表格外框：只保留圆角、外框阴影与「超高时框内滚动」。
+   宽度完全交回宿主（.tableWrapper 与 table 的 width / min-width / table-layout 一律不覆盖），
+   避免皮肤与宿主的列宽算法打架。 */
+.edgeever-editor[data-seeyue] .ProseMirror .tableWrapper {
+  max-height: var(--sy-table-max-h) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: var(--sy-table-radius) !important;
+  box-shadow: var(--sy-table-shadow) !important;
+  overflow: auto;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror table {
+  border-collapse: collapse;
+  /* 主题的表格是实色底（网格叠在上面，所以照样能看到网格线） */
+  background-color: var(--sy-table-bg);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 表头吸顶，配合 wrapper 的 50vh 内滚动（暗色配色不限制高度） */
+.edgeever-editor[data-seeyue] .ProseMirror thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* 表格内的滚动条跟随皮肤 */
+.edgeever-editor[data-seeyue] .ProseMirror .tableWrapper::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror .tableWrapper::-webkit-scrollbar-thumb {
+  background-color: var(--sy-scroll);
+  border-radius: 4px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror .tableWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror table :is(th, td) {
+  border: var(--sy-table-border);
+  padding: var(--sy-table-pad);
+  vertical-align: top;
+  /* 单元格文字跟皮肤走；软件自带的 td/strong 颜色规则权重更高，所以必须 !important */
+  color: var(--sy-text) !important;
+}
+
+/* 表格内加粗：颜色继承单元格，粗细固定 700，不受软件主题的 td strong 规则影响 */
+.edgeever-editor[data-seeyue] .ProseMirror table :is(th, td) :is(strong, b) {
+  color: inherit !important;
+  font-weight: 700 !important;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror th {
+  background-color: var(--sy-table-head-bg);
+  color: var(--sy-table-head-text) !important;
+  border-bottom: var(--sy-table-head-line);
+  font-family: "霞鹜文楷", "LXGW WenKai", var(--edgeever-system-font-family, inherit);
+  font-weight: 700;
+}
+
+/* 斑马纹：只数表体行（ProseMirror 的表头是第一行 tr，会把 nth-child 的奇偶算歪） */
+.edgeever-editor[data-seeyue] .ProseMirror tbody tr:nth-child(even of tr:not(:has(th))) td {
+  background-color: var(--sy-table-even);
+}
+
+/* 首列左、末列右、首行上、末行下四边交给外框阴影，避免双线 */
+.edgeever-editor[data-seeyue] .ProseMirror tr > :first-child { border-left: 0; }
+.edgeever-editor[data-seeyue] .ProseMirror tr > :last-child { border-right: 0; }
+.edgeever-editor[data-seeyue] .ProseMirror tr:first-child > * { border-top: 0; }
+.edgeever-editor[data-seeyue] .ProseMirror tr:last-child > * { border-bottom: 0; }
+
+/* ── 9. 图片 / 分隔线 / 脚注 ─────────────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue] .ProseMirror img:not(.ProseMirror-separator) {
+  max-width: 85%;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror img:not(.ProseMirror-separator):hover {
+  transform: scale(1.02);
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror img[alt^="dark-"] {
+  filter: brightness(80%);
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror hr {
+  height: 2.5px;
+  border: 0;
+  background-color: var(--sy-hr);
+  margin: 2rem 0;
+}
+
+/* 脚注（[^1]）同样属于 Typora 扩展语法，EdgeEver 没有脚注节点，
+   上标样式暂时移除，已记入 README 的「后续待办」。
+   配色令牌 --sy-footnote / --sy-footnote-bg 保留备用。 */
+
+/* ── 10. 选中与滚动条（仅编辑器内） ──────────────────────────────────────── */
+
+.edgeever-editor[data-seeyue] ::selection {
+  background-color: var(--sy-sel-bg);
+  color: var(--sy-sel-fg);
+}
+
+.edgeever-editor[data-seeyue]::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.edgeever-editor[data-seeyue]::-webkit-scrollbar-thumb {
+  background-color: var(--sy-scroll);
+  border-radius: 4px;
+}
+
+.edgeever-editor[data-seeyue]::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sy-scroll);
+}
+
+.edgeever-editor[data-seeyue]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-source::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.edgeever-editor[data-seeyue] .ProseMirror .edgeever-code-source::-webkit-scrollbar-thumb {
+  background-color: var(--sy-scroll);
+  border-radius: 4px;
+}
