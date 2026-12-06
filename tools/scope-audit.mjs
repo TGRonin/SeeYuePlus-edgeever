@@ -99,4 +99,24 @@ try {
   fail(`styles.css 检查失败：${error.message}`);
 }
 
+// 4) 根目录 manifest.json —— Electron/Web 端「从链接安装」输入仓库地址时，
+//    宿主只读仓库根目录的 manifest.json（github-plugin-distribution.ts:141-157, 293-313）。
+//    它还会和 Release 附件里的 manifest 做深度相等比较，所以两份必须逐字节一致。
+try {
+  const rootManifestPath = fileURLToPath(new URL("../manifest.json", import.meta.url));
+  const rootText = readFileSync(rootManifestPath, "utf8");
+  const pluginText = readFileSync(join(pluginDir, "manifest.json"), "utf8");
+  const root = JSON.parse(rootText);
+  if (rootText !== pluginText) {
+    fail("根目录 manifest.json 与 plugin/manifest.json 不一致：改版本时要一起复制");
+  } else {
+    console.log(`✓ manifest.json  根目录副本与 plugin/ 一致（${root.id}@${root.version}）`);
+  }
+  if (root.entry !== "./main.js") fail(`manifest.entry 必须是 "./main.js"，实际 ${root.entry}`);
+  if (root.type !== "plugin") fail(`manifest.type 应为 plugin，实际 ${root.type}`);
+  console.log(`  author: ${root.author}（客户端插件列表显示这个值）`);
+} catch (error) {
+  fail(`根目录 manifest.json 检查失败：${error.message}`);
+}
+
 if (!process.exitCode) console.log("\n全部通过。");

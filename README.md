@@ -56,9 +56,32 @@ SeeYue Plus 的辨识度恰好全落在「主题扩展改不了」的那一半�
 
 ## 安装
 
-插件通过 **manifest 地址**安装：把 `plugin/` 里的三个文件放到能被 HTTP 访问的地方，再把 manifest 地址贴进客户端。
+宿主认两种输入，读文件的位置不同——这一点搞错就会 404，所以先说清：
 
-### 方式一 · 本地静态服务器（推荐，已实测）
+| 你贴的地址 | 宿主怎么做 | 前提 |
+|---|---|---|
+| `https://github.com/TGRonin/SeeYuePlus-edgeever`（仓库地址） | 先读**仓库根目录**的 `manifest.json`，再按里面的 version 去 **Release 附件**取 `main.js` / `styles.css`（`github-plugin-distribution.ts:141-157, 293-313, 408-415`） | 根目录有 `manifest.json`；有对应 Release，且 Release 里的 manifest 与根目录那份**逐字节一致** |
+| `…/main/plugin/manifest.json`（manifest 地址） | 直接取这条 URL，再**相对它**解析 `./main.js` 与 `./styles.css`（`plugin-host.ts:739-761`） | `main.js` / `styles.css` 必须与 manifest 同目录 |
+
+所以仓库里有**两份内容相同的 manifest**：根目录的 `manifest.json`（服务仓库地址安装）与 `plugin/manifest.json`（服务 manifest 地址安装，`main.js` / `styles.css` 就在它旁边）。改版本时两个都要改，`node tools/scope-audit.mjs` 会断言两者逐字节一致。
+
+### 方式一 · 直接贴仓库地址（最省事）
+
+```
+https://github.com/TGRonin/SeeYuePlus-edgeever
+```
+
+走 Release 附件，拿到的永远是一个**已发布版本**（当前 v0.2.1）；你后续改仓库文件本身不会影响已安装的插件，直到你发布新的 Release。
+
+### 方式二 · Manifest 地址（跟仓库最新文件走）
+
+```
+https://raw.githubusercontent.com/TGRonin/SeeYuePlus-edgeever/main/plugin/manifest.json
+```
+
+⚠️ 注意是 `plugin/manifest.json`，**不是**根目录那份：根目录 manifest 的 `entry` 是 `./main.js`，而根目录没有 `main.js`，用它装会报 `Plugin entry request failed with HTTP 404`。
+
+### 方式三 · 本地静态服务器（改样式调试时用）
 
 只要 Node.js，不需要 `bun`、不需要构建、不需要 EdgeEver 源码。
 
@@ -81,14 +104,6 @@ manifest 地址: http://127.0.0.1:8787/manifest.json
 2. 带 `Access-Control-Allow-Origin: *` —— 跨端口访问不补 CORS，`fetch` 会被浏览器拦掉；
 3. 只允许读 `plugin/` 目录内的文件 —— `..` 路径一律 403。
 
-### 方式二 · GitHub raw 地址（不用 clone）
-
-```
-https://raw.githubusercontent.com/TGRonin/SeeYuePlus-edgeever/main/plugin/manifest.json
-```
-
-前提：`plugin/` 已推送到 `main`、本机能访问 GitHub。如果装上后毫无变化，先怀疑 raw 域名被拦或 `content-type` 不对，回退方式一。
-
 ### 安装步骤
 
 **设置 → 插件 → 右上角「从链接安装」**（窄窗口下只显示一个下载图标）→ 弹窗输入框「GitHub 仓库或 Manifest 地址」→ 粘贴上面的地址 → **安装**。
@@ -99,7 +114,7 @@ https://raw.githubusercontent.com/TGRonin/SeeYuePlus-edgeever/main/plugin/manife
 
 | # | 检查 | 说明 |
 |---|---|---|
-| 1 | 插件列表出现「见月 Plus 编辑器皮肤」v0.2.0 | 清单被解析 |
+| 1 | 插件列表出现「见月 Plus 编辑器皮肤」v0.2.1，作者显示 `TGRonin` | 清单被解析 |
 | 2 | 命令面板 / 插件工具栏出现三条「见月 Plus 配色：Pure / Salt / Dark」 | `main.js` 跑起来了、`ui:commands` 生效 |
 | 3 | DevTools：`document.querySelector(".edgeever-editor")?.dataset.seeyue` → `pure` | 属性已挂上 |
 | 4 | DevTools：`document.querySelector('style[data-edgeever-plugin-style="com.seeyueplus.edgeever.skin"]')` 非空 | `styles.css` 注入成功 |
@@ -215,16 +230,18 @@ node tools\scope-audit.mjs
 ```
 
 ```
-✓ manifest.json  com.seeyueplus.edgeever.skin@0.2.0  entry=./main.js
+✓ manifest.json  com.seeyueplus.edgeever.skin@0.2.1  entry=./main.js
   permissions: ui:commands, ui:notices, storage
 ✓ main.js  ESM 语法通过，默认导出含 activate（2967 字符）
 ✓ styles.css  138 个选择器全部以 .edgeever-editor[data-seeyue] 开头
   31422 字节（上限 1,048,576）
+✓ manifest.json  根目录副本与 plugin/ 一致（com.seeyueplus.edgeever.skin@0.2.1）
+  author: TGRonin（客户端插件列表显示这个值）
 
 全部通过。
 ```
 
-它做三件事：解析 manifest 并校验必填字段与 `apiVersion`、把 `main.js` 复制成 `.mjs` 后 `import` 验证 ESM 语法与默认导出、剥掉 CSS 注释后按括号深度切开选择器列表并逐条断言前缀（连同空声明块与 1 MB 上限一起查）。
+它做四件事：解析 manifest 并校验必填字段与 `apiVersion`、把 `main.js` 复制成 `.mjs` 后 `import` 验证 ESM 语法与默认导出、剥掉 CSS 注释后按括号深度切开选择器列表并逐条断言前缀（连同空声明块与 1 MB 上限一起查）、比对根目录与 `plugin/` 两份 manifest 是否逐字节一致。
 
 改动文档后顺手跑一下文档自检（检查文内锚点、代码围栏配平、表格列数）：
 
@@ -238,7 +255,8 @@ node tools\lint-docs.mjs
 
 ```
 .
-├── plugin/                  入库·运行时三件套（安装时由 manifest 地址取）
+├── manifest.json            入库·根目录副本：服务「贴仓库地址安装」（宿主只读根目录这一份）
+├── plugin/                  入库·运行时三件套：服务「贴 manifest 地址安装」
 │   ├── manifest.json       扩展清单：apiVersion "2"，权限 ui:commands / ui:notices / storage
 │   ├── main.js             维护 data-seeyue、注册三条切换命令、读写 storage、补挂新编辑区
 │   └── styles.css          全部样式：三套配色令牌 + 编辑器内排版（138 个选择器 / 31,422 字节）
@@ -255,7 +273,7 @@ node tools\lint-docs.mjs
 
 `docs/` 里是开发过程文档（效果验收单、原版主题功能清单、需求、会话总结、开发总结，共 5 份）。它们记录了每一步为什么这么改、哪些结论被推翻过，本地备查价值很高，但大量引用本机路径与实机截图，因此**写进了 `.gitignore`，不随仓库分发**——克隆下来的人看不到这个目录，仓库里也不会出现指向它的链接。
 
-三个运行时文件**必须同级**：`entry: "./main.js"` 与 `styles.css` 都相对 manifest 地址解析。
+三个运行时文件**必须同级**：`entry: "./main.js"` 与 `styles.css` 都相对 manifest 地址解析。根目录那份 manifest 只服务「贴仓库地址安装」，**不要**把它当 manifest 地址去装（根目录没有 `main.js`）。
 
 ---
 
@@ -377,7 +395,7 @@ EdgeEver 以 AGPL-3.0 发布，而本插件是运行时注入的独立样式层 
 
 ### 3. 上架官方市场的要求
 
-[EdgeEver 插件市场政策](https://github.com/tianma-if/edgeever/blob/main/docs/plugin-marketplace-policy.zh-CN.md)要求：OSI 认可的开源许可证、公开可读的未混淆源码、市场版本对应一个不可变的 tag / commit、披露并遵守第三方代码的许可证。MIT 满足第一条；本仓库源码即 `main.js` / `styles.css` 原文（无打包、无压缩），满足第二条；推送后打 tag（如 `v0.2.0`）即满足第三条。
+[EdgeEver 插件市场政策](https://github.com/tianma-if/edgeever/blob/main/docs/plugin-marketplace-policy.zh-CN.md)要求：OSI 认可的开源许可证、公开可读的未混淆源码、市场版本对应一个不可变的 tag / commit、披露并遵守第三方代码的许可证。MIT 满足第一条；本仓库源码即 `main.js` / `styles.css` 原文（无打包、无压缩），满足第二条；推送后打 tag（如 `v0.2.1`）即满足第三条。
 
 ---
 
@@ -391,19 +409,29 @@ EdgeEver 以 AGPL-3.0 发布，而本插件是运行时注入的独立样式层 
 
 ### Install
 
+Paste the repository URL — EdgeEver reads the root `manifest.json`, then pulls a published release's assets:
+
+```
+https://github.com/TGRonin/SeeYuePlus-edgeever
+```
+
+Or use a manifest URL (resolves `main.js` / `styles.css` relative to the manifest, so it must be the one inside `plugin/`):
+
+```
+https://raw.githubusercontent.com/TGRonin/SeeYuePlus-edgeever/main/plugin/manifest.json
+```
+
+Then: **Settings → Plugins → Install from link** → paste → **Install**.
+
+For local development with a static server instead:
+
 ```powershell
 git clone https://github.com/TGRonin/SeeYuePlus-edgeever.git
 cd SeeYuePlus-edgeever
 node tools\serve-plugin.mjs     # prints http://127.0.0.1:8787/manifest.json
 ```
 
-Then in EdgeEver: **Settings → Plugins → Install from link** → paste `http://127.0.0.1:8787/manifest.json` → **Install**. The server can be closed afterwards (the package is cached at install time).
-
-Alternatively use the raw manifest URL:
-
-```
-https://raw.githubusercontent.com/TGRonin/SeeYuePlus-edgeever/main/plugin/manifest.json
-```
+The server can be closed afterwards (the package is cached at install time).
 
 ### Switching palettes
 

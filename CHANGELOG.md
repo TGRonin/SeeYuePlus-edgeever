@@ -9,6 +9,7 @@
 
 | 版本 | 一句话 | 日期 |
 |---|---|---|
+| **0.2.1** | 作者改为 TGRonin、根目录补 manifest（支持贴仓库地址安装） | 2026-12-06 |
 | **0.2.0** | 无序/任务列表层级线对齐符号圆心 | 2026-12-06 |
 | **0.1.9** | 表格宽度交回宿主，插件不再插手 | 2026-12-06 |
 | **0.1.8** | 宽表不再被压窄、斑马纹错位修正 | 2026-12-06 |
@@ -25,13 +26,6 @@
 
 ## [未发布]
 
-### 仓库
-
-- 首次纳入版本管理：`plugin/`（清单 + 脚本 + 样式）、`tools/`（本地服务器 + 两个自检）、`README.md`、`CHANGELOG.md`。
-- 采用 **MIT** 许可证（`LICENSE`，Copyright © 2026 TGRonin）。上游 SeeYuePlus 未声明许可证、本仓库不含其源码，区别与署名写在 README「许可证」一节。
-- 本地开发文档 `docs/`（5 份）保留在仓库目录树中，但已列入 `.gitignore`，不随仓库分发。
-- README 增补「相关链接」与「许可证」两节。
-
 ### 待办
 
 - 马克笔 `==高亮==` 的半高高亮（`box-shadow: 0 -.85em 0 0 inset`）—— 等 EdgeEver 支持 `mark` 节点；令牌 `--sy-mark` 已保留。
@@ -39,6 +33,30 @@
 - 标题等级提示改用字形图标 —— 需引入 remixicon 或内联 SVG 字体。
 - 代码块行号、当前行底色。
 - 表格工具栏（全宽 / 自适应切换），需宿主 UI 钩子。
+
+---
+
+## [0.2.1] — 2026-12-06
+
+> 触发：在客户端「从链接安装」里贴仓库地址报 `Repository manifest request failed with HTTP 404`；装完发现插件列表里的作者显示 `seeyue-edgeever`。
+
+### 修复
+
+- **作者名**：`author` 由 `seeyue-edgeever` 改为 `TGRonin`（客户端插件列表、市场条目显示的就是这个字段）。
+- **仓库地址安装 404**：宿主在「贴仓库地址」时只读**仓库根目录**的 `manifest.json`（`github-plugin-distribution.ts:141-157`），本仓库原先只有 `plugin/manifest.json`，三条探测（GitHub contents API + raw HEAD/main/master）全部 404。现在根目录补一份**逐字节相同**的 `manifest.json`，两条安装路径都可用。
+
+### 变更
+
+- 版本 `0.2.0 → 0.2.1`。改 `author` 会改变 manifest 字节，而 `assertReleaseManifest` 要求「根 manifest」与「Release 附件里的 manifest」深度相等，因此必须随新 Release 一起发布；`main.js` / `styles.css` 无改动。
+- `tools/scope-audit.mjs` 增加第 4 项检查：根目录与 `plugin/` 两份 manifest 必须逐字节一致，并校验 `entry === "./main.js"`、打印 `author`。
+- README「安装」重写为两条路径对照（仓库地址走 Release 附件、manifest 地址走仓库文件），并写明根目录那份 manifest **不能**当 manifest 地址用（根目录没有 `main.js`）。
+- README 其余：目录结构补根 manifest、四个成功信号标记 v0.2.1 与作者名。
+
+### 仓库（首次纳入版本管理）
+
+- `plugin/`（清单 + 脚本 + 样式）、`tools/`（本地服务器 + 两个自检）、`README.md`、`CHANGELOG.md`。
+- 采用 **MIT** 许可证（`LICENSE`，Copyright © 2026 TGRonin）。上游 SeeYuePlus 未声明许可证、本仓库不含其源码，区别与署名写在 README「许可证」一节。
+- 本地开发文档 `docs/`（5 份）保留在仓库目录树中，但已列入 `.gitignore`，不随仓库分发。
 
 ---
 
